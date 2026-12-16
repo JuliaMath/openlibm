@@ -11,8 +11,9 @@ main(void)
 {
 	volatile double xd[] = {-1.0, -744.0};
 	volatile float xf[] = {-1.0f, -103.0f};
-	double yd;
-	float yf;
+	/* Round x87 results to the declared precision before comparison. */
+	volatile double yd;
+	volatile float yf;
 
 	yd = exp(xd[0]);
 	CHECK(yd > 0.367 && yd < 0.369);
