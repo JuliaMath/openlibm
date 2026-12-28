@@ -5,7 +5,9 @@
  * The function before rounded a first estimate to 23 bits and made one step
  * of Newton from it.  Where the estimate jumps, two neighbouring arguments
  * were rounded from different sides, and the smaller one got the larger
- * root: cbrt(1.0826345467227056) > cbrt(nextafter(1.0826345467227056, 2)).
+ * root: cbrt(1.3596751136194267) > cbrt(nextafter(1.3596751136194267, 2)).
+ * Which pairs are wrong depends on the build: a compiler that fuses the
+ * multiplications and additions of that step gets other roots.
  * A correctly rounded function keeps the order of its arguments.
  */
 #include <float.h>
@@ -14,9 +16,9 @@
 #include "regress-util.h"
 
 /*
- * The first is the pair above; the others are a sample of the 2224 pairs of
- * neighbours in [1, 8) whose roots stood in the wrong order, each given by
- * its smaller number.
+ * A sample of the 2224 pairs of neighbours found in [1, 8) whose roots stood
+ * in the wrong order without fused operations, each given by its smaller
+ * number.  With them (clang on AArch64) 12 of these pairs were wrong.
  */
 static const double below[] = {
 	0x1.152789a3b19d3p+0, 0x1.5c13ab122e36bp+0, 0x1.6d69b8882cc13p+0,
