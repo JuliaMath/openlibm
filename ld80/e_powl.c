@@ -212,6 +212,7 @@ long e;
  * behaviour of the final products, just as twom10000 does below. */
 volatile long double z;
 long double w, W, Wa, Wb, ya, yb, u;
+long double s;	/* sign of the result */
 
 if( y == 0.0L )
 	return( 1.0L );
@@ -294,6 +295,7 @@ if( x <= -LDBL_MAX )
 
 
 nflg = 0;	/* flag = 1 if x<0 raised to integer power */
+s = 1.0L;
 if( x <= 0.0L )
 	{
 	if( x == 0.0L )
@@ -320,6 +322,8 @@ if( x <= 0.0L )
 		if( iyflg == 0 )
 			return (x - x) / (x - x); /* (x<0)**(non-int) is NaN */
 		nflg = 1;
+		if( yoddint )
+			s = -1.0L;
 		}
 	}
 
@@ -426,9 +430,9 @@ G = Fa + w * ya;
  * reducl(G) can overflow.
  */
 if( G > (2.0L * MEXP / NXT) )
-	return (huge * huge);		/* overflow */
+	return (s * huge * huge);		/* overflow */
 if( G < (2.0L * MNEXP / NXT) )
-	return (twom10000 * twom10000);	/* underflow */
+	return (s * twom10000 * twom10000);	/* underflow */
 
 Ga = reducl(G);
 Gb = G - Ga;
@@ -439,10 +443,10 @@ w = ldexpl( Ga+Ha, LNXT );
 
 /* Test the power of 2 for overflow */
 if( w > MEXP )
-	return (huge * huge);		/* overflow */
+	return (s * huge * huge);		/* overflow */
 
 if( w < MNEXP )
-	return (twom10000 * twom10000);	/* underflow */
+	return (s * twom10000 * twom10000);	/* underflow */
 
 e = w;
 Hb = H - Ha;
@@ -474,20 +478,7 @@ z = w * z;      /*    2**-e * ( 1 + (2**Hb-1) )    */
 z = z + w;
 z = ldexpl( z, i );  /* multiply by integer power of 2 */
 
-if( nflg )
-	{
-/* For negative x,
- * find out if the integer exponent
- * is odd or even.
- */
-	w = ldexpl( y, -1 );
-	w = floorl(w);
-	w = ldexpl( w, 1 );
-	if( w != y )
-		z = -z; /* odd exponent */
-	}
-
-return( z );
+return( s * z );
 }
 
 
@@ -599,10 +590,16 @@ else
 	}
 
 if( s > MAXLOGL )
-	return (huge * huge);		/* overflow */
+	{
+	y = huge * huge;		/* overflow */
+	return( (asign && (n & 1)) ? -y : y );
+	}
 
 if( s < MINLOGL )
-	return (twom10000 * twom10000);	/* underflow */
+	{
+	y = twom10000 * twom10000;	/* underflow */
+	return( (asign && (n & 1)) ? -y : y );
+	}
 /* Handle tiny denormal answer, but with less accuracy
  * since roundoff error in 1.0/x will be amplified.
  * The precise demarcation should be the gradual underflow threshold.
